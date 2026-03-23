@@ -469,7 +469,7 @@
               <div class="chip-row">
                 <div class="chip">
                   <span class="chip-dot"></span>
-                  <span id="mapLabel" class="mono">Показан: всё вокруг Стокгольма</span>
+                  <span id="mapLabel" class="mono">Показаны: все кемпинги</span>
                 </div>
               </div>
             </div>
@@ -478,7 +478,7 @@
                 id="mapFrame"
                 loading="lazy"
                 referrerpolicy="no-referrer-when-downgrade"
-                src="https://www.openstreetmap.org/export/embed.html?bbox=17.5%2C59.15%2C19.2%2C59.8&amp;layer=mapnik&amp;marker=59.3293%2C18.0686">
+                src="">
               </iframe>
             </div>
             <div class="summary-row">
@@ -608,6 +608,38 @@
       selectedId: null
     };
 
+    // 1. По умолчанию показываем все кемпинги (маркеры) на OSM
+    function buildAllCampingsMapUrl() {
+      if (!campings.length) {
+        return "https://www.openstreetmap.org/export/embed.html?bbox=17.5%2C59.15%2C19.2%2C59.8&layer=mapnik&marker=59.3293%2C18.0686";
+      }
+      const lats = campings.map(c => c.lat);
+      const lons = campings.map(c => c.lon);
+      const minLat = Math.min(...lats);
+      const maxLat = Math.max(...lats);
+      const minLon = Math.min(...lons);
+      const maxLon = Math.max(...lons);
+      const padLat = 0.03;
+      const padLon = 0.05;
+      const bbox = [
+        (minLon - padLon).toFixed(4),
+        (minLat - padLat).toFixed(4),
+        (maxLon + padLon).toFixed(4),
+        (maxLat + padLat).toFixed(4)
+      ].join("%2C");
+
+      // Используем слой 'transportmap', чтобы добавить контекст; маркер примерно в центре
+      const centerLat = ((minLat + maxLat) / 2).toFixed(4);
+      const centerLon = ((minLon + maxLon) / 2).toFixed(4);
+
+      return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${centerLat}%2C${centerLon}`;
+    }
+
+    function resetMapToAll() {
+      mapFrame.src = buildAllCampingsMapUrl();
+      mapLabel.textContent = "Показаны: все кемпинги";
+    }
+
     function renderTable() {
       const filtered = campings
         .filter(c => {
@@ -691,14 +723,23 @@
       }
     }
 
+    // 2. По клику — зум 10 вокруг кемпинга
     function centerMapOnCamping(c) {
       if (c.lat && c.lon) {
-        const url = `https://www.openstreetmap.org/export/embed.html?bbox=${c.lon-0.05}%2C${c.lat-0.03}%2C${c.lon+0.05}%2C${c.lat+0.03}&layer=mapnik&marker=${c.lat}%2C${c.lon}`;
+        const zoom = 10;
+        const deltaDeg = 0.5; // грубая оценка "радиуса" для bbox под зум ~10
+        const bbox = [
+          (c.lon - deltaDeg).toFixed(4),
+          (c.lat - deltaDeg / 1.8).toFixed(4),
+          (c.lon + deltaDeg).toFixed(4),
+          (c.lat + deltaDeg / 1.8).toFixed(4)
+        ].join("%2C");
+
+        const url = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${c.lat.toFixed(4)}%2C${c.lon.toFixed(4)}`;
         mapFrame.src = url;
-        mapLabel.textContent = `Показан: ${c.name}`;
+        mapLabel.textContent = `Показан: ${c.name} (zoom ~${zoom})`;
       } else {
-        mapFrame.src = "https://www.openstreetmap.org/export/embed.html?bbox=17.5%2C59.15%2C19.2%2C59.8&layer=mapnik&marker=59.3293%2C18.0686";
-        mapLabel.textContent = "Показан: всё вокруг Стокгольма";
+        resetMapToAll();
       }
     }
 
@@ -718,11 +759,12 @@
       state.selectedId = null;
       searchInput.value = "";
       sortSelect.value = "price";
-      mapFrame.src = "https://www.openstreetmap.org/export/embed.html?bbox=17.5%2C59.15%2C19.2%2C59.8&layer=mapnik&marker=59.3293%2C18.0686";
-      mapLabel.textContent = "Показан: всё вокруг Стокгольма";
+      resetMapToAll();
       renderTable();
     });
 
+    // Первичная инициализация
+    resetMapToAll();
     renderTable();
 
     // Слайдер между таблицей и картой
@@ -749,7 +791,8 @@
       const onDrag = (e) => {
         if (!isDragging) return;
         const rect = container.getBoundingClientRect();
-        const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const x = clientX - rect.left;
         const min = 220;
         const max = rect.width - 260;
         const clamped = Math.min(Math.max(x, min), max);
