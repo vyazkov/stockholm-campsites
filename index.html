@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Кемпинги вокруг Стокгольма</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b1120;
+      --bg-card: #020617;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --accent: #22c55e;
+      --accent-soft: rgba(34,197,94,0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 16px 24px 8px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      background: rgba(2,6,23,0.92);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 24px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+    header .beta {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(34,197,94,0.4);
+      background: rgba(22,163,74,0.08);
+    }
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: rgba(15,23,42,0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill span.key {
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 10px;
+      color: #9ca3af;
+      background: radial-gradient(circle at top, rgba(148,163,184,0.25), transparent 60%);
+    }
+
+    main {
+      flex: 1;
+      padding: 16px;
+      min-height: 0;
+    }
+
+    /* Split layout */
+    .split-container {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 90px);
+      max-height: calc(100vh - 90px);
+      display: flex;
+      overflow: hidden;
+    }
+    @media (max-width: 900px) {
+      .split-container {
+        flex-direction: column;
+        height: auto;
+        max-height: none;
+      }
+      .splitter {
+        display: none;
+      }
+    }
+    .panel-left,
+    .panel-right {
+      min-width: 260px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .panel-left {
+      width: 45%;
+    }
+    .panel-right {
+      flex: 1;
+      width: 55%;
+    }
+
+    .splitter {
+      width: 7px;
+      cursor: col-resize;
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .splitter-line {
+      width: 2px;
+      height: 68%;
+      border-radius: 999px;
+      background: radial-gradient(circle at top, rgba(148,163,184,0.9), rgba(55,65,81,1));
+      box-shadow:
+        0 0 0 1px rgba(15,23,42,0.9),
+        0 0 26px rgba(59,130,246,0.7);
+    }
+    .splitter:hover .splitter-line {
+      background: radial-gradient(circle at top, rgba(59,130,246,1), rgba(37,99,235,1));
+      box-shadow:
+        0 0 0 1px rgba(30,64,175,0.9),
+        0 0 36px rgba(59,130,246,1);
+    }
+
+    .panel {
+      border-radius: 18px;
+      background: radial-gradient(circle at top left, rgba(34,197,94,0.06), transparent 55%),
+                  radial-gradient(circle at bottom, rgba(56,189,248,0.05), transparent 50%),
+                  #020617;
+      border: 1px solid rgba(15,23,42,0.95);
+      box-shadow:
+        0 18px 45px rgba(15,23,42,0.9),
+        0 0 0 1px rgba(148,163,184,0.06);
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      height: 100%;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      color: var(--text-muted);
+      background: rgba(15,23,42,0.95);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(34,197,94,0.9);
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-row input,
+    .search-row select {
+      flex: 1;
+      min-width: 120px;
+      padding: 6px 9px;
+      font-size: 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.9);
+      color: var(--text);
+      outline: none;
+    }
+    .search-row input::placeholder {
+      color: #6b7280;
+    }
+    .search-row select {
+      cursor: pointer;
+    }
+    .btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(34,197,94,0.7);
+      background: radial-gradient(circle at top, rgba(34,197,94,0.5), rgba(22,163,74,0.4));
+      color: #ecfdf5;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow:
+        0 0 18px rgba(34,197,94,0.65),
+        inset 0 0 0 1px rgba(22,101,52,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+    }
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow:
+        0 0 12px rgba(34,197,94,0.8),
+        inset 0 0 0 1px rgba(22,101,52,0.9);
+    }
+    .table-wrapper {
+      border-radius: 14px;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.9), rgba(15,23,42,1));
+      border: 1px solid rgba(31,41,55,0.95);
+      box-shadow: inset 0 0 0 1px rgba(15,23,42,0.9);
+      padding: 6px;
+      overflow: auto;
+      max-height: 100%;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 720px;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(31,41,55,0.9);
+      white-space: nowrap;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.98), rgba(15,23,42,0.97));
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9ca3af;
+      z-index: 1;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tr {
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.05s ease, box-shadow 0.12s ease;
+    }
+    tr:hover {
+      background: rgba(15,23,42,0.95);
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.5);
+    }
+    tr.selected {
+      background: rgba(22,163,74,0.1);
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.9);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid rgba(148,163,184,0.6);
+      color: #e5e7eb;
+      background: rgba(15,23,42,0.9);
+      gap: 4px;
+    }
+    .badge-pill {
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 10px;
+      color: #9ca3af;
+    }
+    .badge-green {
+      border-color: rgba(22,163,74,0.8);
+      background: rgba(22,163,74,0.2);
+      color: #bbf7d0;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    .muted { color: var(--text-muted); }
+
+    .map {
+      flex: 1;
+      position: relative;
+      border-radius: 14px;
+      border: 1px solid rgba(31,41,55,0.95);
+      background:
+        radial-gradient(circle at top left, rgba(34,197,94,0.08), transparent 55%),
+        radial-gradient(circle at bottom, rgba(56,189,248,0.05), transparent 55%),
+        radial-gradient(circle at 10% 90%, rgba(251,191,36,0.08), transparent 55%),
+        #020617;
+      overflow: hidden;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+    .map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+    .map-header span.left {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+    .map-embed {
+      flex: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(31,41,55,0.95);
+      box-shadow:
+        0 18px 38px rgba(15,23,42,0.9),
+        0 0 0 1px rgba(15,23,42,0.9);
+      min-height: 0;
+    }
+    iframe {
+      border: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .summary-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+    .summary-row div {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(31,41,55,0.95);
+    }
+    .price-eur {
+      opacity: 0.9;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+    .link {
+      color: #a5b4fc;
+      text-decoration: none;
+    }
+    .link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Кемпинги вокруг Стокгольма</h1>
+      <div style="font-size:11px;color:#9ca3af;margin-top:2px;">
+        Палатка + автомобиль • статичный оффлайн-список
+      </div>
+    </div>
+    <span class="beta">Geo UI Prototype</span>
+    <div class="header-right">
+      <div class="pill"><span class="key">Filter</span> по цене, рейтингу и расстоянию</div>
+      <div class="pill"><span class="key">Drag</span> вертикальная полоска — размер панели</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="split-container" id="splitContainer">
+      <section class="panel-left">
+        <div class="panel" aria-label="Список кемпингов">
+          <div class="panel-header">
+            <div class="panel-title">Список кемпингов</div>
+            <div class="chip-row">
+              <div class="chip">
+                <span class="chip-dot"></span>
+                <span id="countChip">Всего: 0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <input id="searchInput" type="text" placeholder="Фильтр по названию / району / заметке…" />
+            <select id="sortSelect">
+              <option value="price">Сначала дешевле (SEK)</option>
+              <option value="priceDesc">Сначала дороже (SEK)</option>
+              <option value="ratingDesc">Рейтинг ↓</option>
+              <option value="distance">Расстояние от центра (км)</option>
+              <option value="name">По названию (A–Z)</option>
+            </select>
+            <button class="btn" id="resetBtn" type="button">
+              <span>Сброс</span>
+            </button>
+          </div>
+
+          <div class="table-wrapper">
+            <table id="campTable">
+              <thead>
+                <tr>
+                  <th>Кемпинг</th>
+                  <th>Район</th>
+                  <th>Цена<br>палатка+авто</th>
+                  <th>Эл-во</th>
+                  <th>Рейтинг</th>
+                  <th>Расст., км*</th>
+                  <th>Сезон / примечание</th>
+                  <th>Ссылка</th>
+                </tr>
+              </thead>
+              <tbody id="campBody"></tbody>
+            </table>
+          </div>
+
+          <div class="summary-row">
+            <div>*Расстояние грубое, от центра Стокгольма</div>
+            <div>Клик по строке → центрировать карту</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="splitter" id="splitter">
+        <div class="splitter-line"></div>
+      </div>
+
+      <section class="panel-right">
+        <div class="panel" aria-label="Карта">
+          <div class="map">
+            <div class="map-header">
+              <span class="left">Встроенная карта</span>
+              <div class="chip-row">
+                <div class="chip">
+                  <span class="chip-dot"></span>
+                  <span id="mapLabel" class="mono">Показан: всё вокруг Стокгольма</span>
+                </div>
+              </div>
+            </div>
+            <div class="map-embed">
+              <iframe
+                id="mapFrame"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=17.5%2C59.15%2C19.2%2C59.8&amp;layer=mapnik&amp;marker=59.3293%2C18.0686">
+              </iframe>
+            </div>
+            <div class="summary-row">
+              <div>Источник карт: OpenStreetMap</div>
+              <div class="muted">Для точных тарифов смотри сайт кемпинга</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Статичные данные (примерные цены за палатку + авто, 2 взрослых)
+    const campings = [
+      {
+        id: "bredang",
+        name: "Bredäng Camping Stockholm",
+        area: "Skärholmen / Mälaren",
+        priceSek: 460,
+        priceEur: 40,
+        electricitySek: 50,
+        rating: 3.4,
+        distanceKm: 10,
+        note: "Крупный кемпинг, метро рядом, хороший компромисс по расстоянию",
+        url: "https://www.camping.info/en/campsite/bredang-camping-stockholm",
+        lat: 59.2907,
+        lon: 17.9344
+      },
+      {
+        id: "angby",
+        name: "Ängby Camping",
+        area: "Bromma / Mälaren",
+        priceSek: 295,
+        priceEur: 27,
+        electricitySek: 55,
+        rating: 3.0,
+        distanceKm: 12,
+        note: "Линия метро, пляж рядом, семейный кемпинг, цена за семью",
+        url: "https://angbycamping.se/en/prices/",
+        lat: 59.3454,
+        lon: 17.8851
+      },
+      {
+        id: "camp-nygard",
+        name: "Camp Nygård",
+        area: "Täby",
+        priceSek: 250,
+        priceEur: 23,
+        electricitySek: 50,
+        rating: 4.4,
+        distanceKm: 20,
+        note: "RV-парк, тихо, хороший рейтинг, отлично под машину с палаткой",
+        url: "https://www.camping.info/en/campsite/camp-nygard",
+        lat: 59.468,
+        lon: 18.059
+      },
+      {
+        id: "askrike",
+        name: "Askrike Camping",
+        area: "Vaxholm / архипелаг",
+        priceSek: 260,
+        priceEur: 24,
+        electricitySek: 50,
+        rating: 4.4,
+        distanceKm: 30,
+        note: "Спокойный архипелаг, хорошая база для прогулок по шхерам",
+        url: "https://www.campercontact.com/en/sweden/stockholm-county/vaxholms-kommun/79486/askrike-camping",
+        lat: 59.426,
+        lon: 18.328
+      },
+      {
+        id: "bolvik",
+        name: "Bolvik Camping",
+        area: "Värmdö",
+        priceSek: 100,
+        priceEur: 9,
+        electricitySek: 50,
+        rating: 4.2,
+        distanceKm: 35,
+        note: "Самый бюджетный: маленькая палатка 2 чел, простая инфраструктура",
+        url: "https://visitvarmdo.com/utbud/bolvik-camping/",
+        lat: 59.322,
+        lon: 18.509
+      },
+      {
+        id: "waxholms",
+        name: "Waxholms Camping",
+        area: "Vaxholm",
+        priceSek: 280,
+        priceEur: 26,
+        electricitySek: 50,
+        rating: 3.4,
+        distanceKm: 32,
+        note: "Архипелаг, пляж, удобный выход на катера до центра",
+        url: "https://camping.se/en/camping/4012/Waxholms-Camping",
+        lat: 59.408,
+        lon: 18.360
+      },
+      {
+        id: "tantolunden",
+        name: "Tantolundens husbilscamping",
+        area: "Södermalm / центр",
+        priceSek: 320,
+        priceEur: 30,
+        electricitySek: 50,
+        rating: 3.8,
+        distanceKm: 3,
+        note: "Городская площадка, удобно для экскурсий, дороже за локацию",
+        url: "https://www.husbilstockholm.se/en/home-page/",
+        lat: 59.314,
+        lon: 18.046
+      }
+    ];
+
+    const tableBody = document.getElementById("campBody");
+    const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
+    const resetBtn = document.getElementById("resetBtn");
+    const countChip = document.getElementById("countChip");
+    const mapFrame = document.getElementById("mapFrame");
+    const mapLabel = document.getElementById("mapLabel");
+
+    let state = {
+      search: "",
+      sort: "price",
+      selectedId: null
+    };
+
+    function renderTable() {
+      const filtered = campings
+        .filter(c => {
+          if (!state.search) return true;
+          const q = state.search.toLowerCase();
+          return (
+            c.name.toLowerCase().includes(q) ||
+            c.area.toLowerCase().includes(q) ||
+            (c.note && c.note.toLowerCase().includes(q))
+          );
+        })
+        .sort((a, b) => {
+          switch (state.sort) {
+            case "price":
+              return (a.priceSek || 1e9) - (b.priceSek || 1e9);
+            case "priceDesc":
+              return (b.priceSek || 0) - (a.priceSek || 0);
+            case "ratingDesc":
+              return (b.rating || 0) - (a.rating || 0);
+            case "distance":
+              return (a.distanceKm || 0) - (b.distanceKm || 0);
+            case "name":
+              return a.name.localeCompare(b.name);
+            default:
+              return 0;
+          }
+        });
+
+      countChip.textContent = `Всего: ${filtered.length}`;
+      tableBody.innerHTML = "";
+
+      for (const c of filtered) {
+        const tr = document.createElement("tr");
+        tr.dataset.id = c.id;
+        if (c.id === state.selectedId) tr.classList.add("selected");
+
+        const priceText = c.priceSek
+          ? `${c.priceSek.toLocaleString("sv-SE")} SEK`
+          : "—";
+
+        const priceEurText = c.priceEur
+          ? `≈ ${c.priceEur.toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €`
+          : "";
+
+        const elecText = c.electricitySek
+          ? `${c.electricitySek} SEK`
+          : "включено/—";
+
+        const ratingText = c.rating ? c.rating.toFixed(1) : "—";
+
+        const distText = c.distanceKm
+          ? `${c.distanceKm.toFixed(0)}`
+          : "—";
+
+        tr.innerHTML = `
+          <td>
+            <div class="badge badge-green">
+              <span>${c.name}</span>
+              <span class="badge-pill mono">${priceText}</span>
+            </div>
+            <div class="price-eur">${priceEurText}</div>
+          </td>
+          <td>${c.area}</td>
+          <td class="mono">${priceText}</td>
+          <td class="mono">${elecText}</td>
+          <td>${ratingText}</td>
+          <td class="mono">${distText}</td>
+          <td class="muted">${c.note || ""}</td>
+          <td>
+            ${c.url ? `<a href="${c.url}" target="_blank" rel="noopener" class="link">сайт →</a>` : ""}
+          </td>
+        `;
+
+        tr.addEventListener("click", () => {
+          state.selectedId = c.id;
+          centerMapOnCamping(c);
+          renderTable();
+        });
+
+        tableBody.appendChild(tr);
+      }
+    }
+
+    function centerMapOnCamping(c) {
+      if (c.lat && c.lon) {
+        const url = `https://www.openstreetmap.org/export/embed.html?bbox=${c.lon-0.05}%2C${c.lat-0.03}%2C${c.lon+0.05}%2C${c.lat+0.03}&layer=mapnik&marker=${c.lat}%2C${c.lon}`;
+        mapFrame.src = url;
+        mapLabel.textContent = `Показан: ${c.name}`;
+      } else {
+        mapFrame.src = "https://www.openstreetmap.org/export/embed.html?bbox=17.5%2C59.15%2C19.2%2C59.8&layer=mapnik&marker=59.3293%2C18.0686";
+        mapLabel.textContent = "Показан: всё вокруг Стокгольма";
+      }
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      state.search = e.target.value.trim();
+      renderTable();
+    });
+
+    sortSelect.addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      renderTable();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      state.search = "";
+      state.sort = "price";
+      state.selectedId = null;
+      searchInput.value = "";
+      sortSelect.value = "price";
+      mapFrame.src = "https://www.openstreetmap.org/export/embed.html?bbox=17.5%2C59.15%2C19.2%2C59.8&layer=mapnik&marker=59.3293%2C18.0686";
+      mapLabel.textContent = "Показан: всё вокруг Стокгольма";
+      renderTable();
+    });
+
+    renderTable();
+
+    // Слайдер между таблицей и картой
+    (function setupSplitter() {
+      const splitter = document.getElementById("splitter");
+      const left = document.querySelector(".panel-left");
+      const right = document.querySelector(".panel-right");
+      const container = document.getElementById("splitContainer");
+
+      if (!splitter || !left || !right || !container) return;
+
+      let isDragging = false;
+
+      const startDrag = (e) => {
+        isDragging = true;
+        document.body.style.userSelect = "none";
+      };
+
+      const stopDrag = () => {
+        isDragging = false;
+        document.body.style.userSelect = "";
+      };
+
+      const onDrag = (e) => {
+        if (!isDragging) return;
+        const rect = container.getBoundingClientRect();
+        const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        const min = 220;
+        const max = rect.width - 260;
+        const clamped = Math.min(Math.max(x, min), max);
+        const percent = (clamped / rect.width) * 100;
+        left.style.width = percent + "%";
+        right.style.width = (100 - percent) + "%";
+      };
+
+      splitter.addEventListener("mousedown", startDrag);
+      splitter.addEventListener("touchstart", startDrag, { passive: true });
+      window.addEventListener("mousemove", onDrag);
+      window.addEventListener("touchmove", onDrag, { passive: false });
+      window.addEventListener("mouseup", stopDrag);
+      window.addEventListener("mouseleave", stopDrag);
+      window.addEventListener("touchend", stopDrag);
+    })();
+  </script>
+</body>
+</html>
